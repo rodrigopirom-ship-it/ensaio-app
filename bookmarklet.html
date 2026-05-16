@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instalar Bookmarklet — Ensaio App</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0f0f1a; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; padding: 24px 16px; }
+    h1 { font-size: 22px; color: #a78bfa; margin-bottom: 6px; }
+    .subtitle { font-size: 14px; color: #666; margin-bottom: 28px; }
+    .step { background: #1a1a2e; border-radius: 14px; padding: 18px; margin-bottom: 14px; border: 1px solid #2a2a4a; }
+    .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .step-num { width: 32px; height: 32px; background: #7c3aed; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; flex-shrink: 0; }
+    .step-title { font-size: 16px; font-weight: 700; }
+    .step-desc { font-size: 13px; color: #888; line-height: 1.75; }
+    .bookmarklet-link { display: inline-block; background: linear-gradient(135deg,#7c3aed,#4f46e5); color:#fff; padding:14px 24px; border-radius:12px; text-decoration:none; font-size:16px; font-weight:800; cursor:grab; user-select:none; border:2px dashed #a78bfa; transition:all .2s; }
+    .bookmarklet-link:hover { transform:scale(1.03); box-shadow:0 8px 24px rgba(124,58,237,.4); }
+    .drag-hint { font-size:13px; color:#a78bfa; margin-bottom:10px; font-weight:600; }
+    .code-box { background:#0a0a15; border:1px solid #2a2a4a; border-radius:8px; padding:12px; font-family:monospace; font-size:11px; color:#a78bfa; word-break:break-all; max-height:90px; overflow-y:auto; margin-bottom:8px; cursor:text; user-select:all; }
+    .btn-copy { background:#2a2a4a; border:none; color:#ccc; padding:10px 20px; border-radius:8px; font-size:13px; cursor:pointer; }
+    .btn-copy.copied { background:#16a34a; color:#fff; }
+    .open-app-btn { display:block; background:#25d366; color:#fff; text-decoration:none; padding:14px; border-radius:12px; text-align:center; font-size:16px; font-weight:700; margin-top:8px; }
+    .note { background:#1a1500; border:1px solid #713f12; border-radius:8px; padding:12px 14px; font-size:12px; color:#fbbf24; margin-top:14px; line-height:1.7; }
+    strong { color:#a78bfa; }
+    .sep { height:1px; background:#2a2a4a; margin:14px 0; }
+    .flow { background:#0f1a1a; border:1px solid #0d4a3a; border-radius:10px; padding:14px; margin-top:10px; }
+    .flow-step { display:flex; gap:10px; align-items:flex-start; margin-bottom:10px; font-size:13px; color:#ccc; }
+    .flow-step:last-child { margin-bottom:0; }
+    .flow-num { background:#0d7a5a; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; flex-shrink:0; margin-top:1px; }
+  </style>
+</head>
+<body>
+
+<h1>🎵 Ensaio App</h1>
+<p class="subtitle">Bookmarklet inteligente — captura a escala automaticamente</p>
+
+<div class="step">
+  <div class="step-header"><div class="step-num">1</div><div class="step-title">Abrir o Ensaio App</div></div>
+  <a class="open-app-btn" href="index.html">🎸 Abrir Ensaio App</a>
+</div>
+
+<div class="step">
+  <div class="step-header"><div class="step-num">2</div><div class="step-title">Instalar o Bookmarklet</div></div>
+  <p class="step-desc" style="margin-bottom:12px"><strong>No computador:</strong> Arraste o botão abaixo para a barra de favoritos.</p>
+  <div class="drag-hint">⬇️ Arraste para os favoritos:</div>
+  <a class="bookmarklet-link" id="bookmarkletLink" href="javascript:void(0)">🎵 Ensaio — Capturar Escala</a>
+  <div class="sep"></div>
+  <p class="step-desc" style="margin-bottom:8px"><strong>Celular / alternativa:</strong> Copie e cole como URL de um favorito manual.</p>
+  <div class="code-box" id="bookmarkletCode">Carregando...</div>
+  <button class="btn-copy" id="btnCopy" onclick="copyCode()">📋 Copiar código</button>
+  <div class="note">⚠️ <strong>Chrome/Edge:</strong> ative a barra de favoritos com Ctrl+Shift+B (⌘+Shift+B no Mac).</div>
+</div>
+
+<div class="step">
+  <div class="step-header"><div class="step-num">3</div><div class="step-title">Como usar — passo a passo</div></div>
+  <div class="flow">
+    <div class="flow-step"><div class="flow-num">1</div><span>Acesse <strong>app.louveapp.com.br</strong> e faça login normalmente</span></div>
+    <div class="flow-step"><div class="flow-num">2</div><span>Vá em <strong>Minhas Escalas</strong> → clique em <strong>Culto da Noite</strong></span></div>
+    <div class="flow-step"><div class="flow-num">3</div><span>Quando a escala abrir, clique no favorito <strong>"🎵 Ensaio — Capturar Escala"</strong></span></div>
+    <div class="flow-step"><div class="flow-num">4</div><span>Um painel aparece. Ele vai <strong>escanear automaticamente</strong> a página e os dados da API</span></div>
+    <div class="flow-step"><div class="flow-num">5</div><span>Confirme as músicas e clique <strong>"Enviar ao App"</strong> ✅</span></div>
+  </div>
+</div>
+
+<script>
+const APP_URL = 'file:///Users/rodrigodeoliveiramachado/Desktop/ensaio_app/index.html';
+
+// ─── Bookmarklet source ───────────────────────────────────────────────────────
+// This runs inside app.louveapp.com.br with the user's session active.
+// Strategy:
+//   1. Patch window.fetch to intercept ALL API responses (runs BEFORE user navigates)
+//   2. Try to read Angular/Vue component state RIGHT NOW
+//   3. Try to call the Louve App API directly (using user's session cookies)
+//   4. Show overlay with live results as data arrives
+
+const src = `(function(){
+if(!location.href.includes('louveapp.com.br')){alert('Use no site app.louveapp.com.br');return;}
+var ex=document.getElementById('__ea__');if(ex){ex.remove();_eaClean&&_eaClean();return;}
+
+// ── State ──
+var songs=[];
+var APP='${APP_URL}';
+window._eaClean=null;
+
+// ── UI ──
+var ov=document.createElement('div');ov.id='__ea__';
+ov.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.96);z-index:2147483647;font-family:-apple-system,sans-serif;color:#fff;display:flex;flex-direction:column;';
+ov.innerHTML='<div style="background:#1a1a2e;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333"><div><div style="font-size:16px;font-weight:800;color:#a78bfa">🎵 Ensaio — Capturar Escala</div><div style="font-size:10px;color:#555;margin-top:2px">Escaneando Louve App...</div></div><button onclick="document.getElementById(\'__ea__\').remove();window._eaClean&&window._eaClean();" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer">✕</button></div><div style="flex:1;overflow-y:auto;padding:13px"><div id="__ea_st" style="background:#2a2a4a;border-radius:8px;padding:11px;margin-bottom:12px;font-size:13px;line-height:1.6">🔍 Iniciando captura...</div><div id="__ea_list"></div><div id="__ea_man" style="display:none"><p style="font-size:12px;color:#888;margin-bottom:6px">Entrada manual (uma por linha — Nome - Artista [Tom]):</p><textarea id="__ea_ta" style="width:100%;background:#0f0f1a;border:1px solid #333;border-radius:8px;color:#fff;padding:10px;font-size:12px;height:120px;font-family:monospace" placeholder="1. Lugares Altos - Renascer Praise [C]"></textarea></div></div><div style="padding:11px;border-top:1px solid #333;display:flex;gap:7px"><button onclick="var m=document.getElementById(\'__ea_man\');m.style.display=m.style.display===\'none\'?\'block\':\'none\'" style="padding:11px 12px;background:#2a2a4a;color:#ccc;border:none;border-radius:9px;font-size:13px;cursor:pointer">✏️ Manual</button><button id="__ea_send" style="flex:1;padding:11px;background:#7c3aed;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer">📤 Enviar ao App</button></div>';
+document.body.appendChild(ov);
+
+function st(msg){document.getElementById('__ea_st').innerHTML=msg;}
+function renderList(arr){
+  if(!arr.length){document.getElementById('__ea_list').innerHTML='';return;}
+  document.getElementById('__ea_list').innerHTML='<p style="font-size:12px;color:#888;margin-bottom:7px">'+arr.length+' música(s) capturada(s):</p>'+
+  arr.map(function(s,i){return'<div style="background:#1a1a2e;border-radius:8px;padding:9px 11px;margin-bottom:5px;display:flex;align-items:center;gap:9px;border:1px solid #2a2a4a;"><span style="background:#2a2a4a;border-radius:4px;padding:1px 6px;font-size:11px;color:#666">'+(i+1)+'</span><span style="flex:1;font-size:13px;font-weight:600">'+s.name+(s.artist?'<span style=\\"color:#555\\"> — '+s.artist+'</span>':'')+'</span><span style="background:#7c3aed;color:#fff;font-weight:800;padding:3px 9px;border-radius:6px;font-size:13px">'+s.key+'</span></div>';}).join('');
+}
+
+function nk(k){if(!k)return'?';k=String(k).trim();var m={Bb:'A#',Eb:'D#',Ab:'G#',Db:'C#',Gb:'F#',Bbm:'A#m',Ebm:'D#m',Abm:'G#m',Dbm:'C#m',Gbm:'F#m'};return m[k]||k;}
+function parseSongs(arr){
+  if(!Array.isArray(arr))return[];
+  return arr.map(function(it){
+    if(!it||typeof it!=='object')return null;
+    var n=it.name||it.title||it.titulo||it.songName||it.musica||(it.song&&it.song.name)||'';
+    var a=it.artist||it.artista||it.autor||it.author||(it.song&&it.song.artist)||'';
+    var k=it.key||it.tom||it.tone||it.tonality||it.tonalidade||(it.song&&(it.song.key||it.song.tom))||'?';
+    if(!n&&it.song){n=it.song.name||it.song.title||'';}
+    if(!n)return null;
+    return{name:String(n),artist:String(a),key:nk(String(k)),originalKey:nk(String(k)),changed:false};
+  }).filter(Boolean);
+}
+
+function deepFind(obj,depth){
+  if(!obj||depth>5||typeof obj!=='object')return null;
+  if(Array.isArray(obj)&&obj.length>0){var r=parseSongs(obj);if(r.length>0)return r;}
+  var keys=Object.keys(obj);
+  for(var i=0;i<keys.length;i++){
+    var k=keys[i];
+    if(/song|music|musica|repertor|scala|escala|setlist|items|songs|liturgy|worship|entry|entries/i.test(k)){
+      if(Array.isArray(obj[k])&&obj[k].length>0){var r=parseSongs(obj[k]);if(r.length>0)return r;}
+    }
+  }
+  for(var i=0;i<keys.length;i++){
+    var r=deepFind(obj[keys[i]],depth+1);
+    if(r&&r.length>0)return r;
+  }
+  return null;
+}
+
+function tryComponents(){
+  var els=document.querySelectorAll('*');
+  for(var i=0;i<els.length;i++){
+    var el=els[i];
+    try{
+      // Angular
+      var c=window.ng&&window.ng.getComponent(el);
+      if(c){var r=deepFind(c,0);if(r&&r.length>0)return r;}
+      var ctx=window.ng&&window.ng.getContext(el);
+      if(ctx){var r=deepFind(ctx,0);if(r&&r.length>0)return r;}
+      // Vue 2/3
+      var v=el.__vue__||el.__vue3__||(el._component&&el._component.setupState);
+      if(v){var r=deepFind(v.$data||v.setupState||v.data||v,0);if(r&&r.length>0)return r;}
+    }catch(e){}
+  }
+  return null;
+}
+
+function tryDOM(){
+  var keyRe=/^[A-G][#b]?m?$/;
+  var results=[];var seen=new WeakSet();
+  var all=document.querySelectorAll('*');
+  for(var i=0;i<all.length;i++){
+    var el=all[i];
+    if(seen.has(el))continue;
+    var txt=(el.childElementCount===0?el.textContent:'').trim();
+    if(!keyRe.test(txt))continue;
+    var par=el.parentElement;
+    for(var j=0;j<6&&par;j++){
+      var t=par.textContent.replace(/\\s+/g,' ').trim();
+      if(t.length>5&&t.length<250&&!seen.has(par)){
+        seen.add(par);
+        var name=t.replace(txt,'').replace(/^\\d+[ªaº°.\\s]+/,'').trim();
+        if(name.length>2&&!/^[A-G][#b]?m?$/.test(name))
+          results.push({name:name,artist:'',key:nk(txt),originalKey:nk(txt),changed:false});
+        break;
+      }
+      par=par.parentElement;
+    }
+  }
+  return results;
+}
+
+// ── Fetch interceptor ──
+var _origFetch=window.fetch;
+var intercepted=false;
+window.fetch=function(){
+  var args=arguments;
+  var url=typeof args[0]==='string'?args[0]:(args[0]&&args[0].url)||'';
+  return _origFetch.apply(this,args).then(function(resp){
+    if(intercepted)return resp;
+    var clone=resp.clone();
+    clone.json().then(function(data){
+      if(intercepted)return;
+      var r=deepFind(data,0);
+      if(r&&r.length>0){
+        intercepted=true;
+        songs=r;
+        renderList(r);
+        st('✅ <strong>'+r.length+' músicas capturadas da API!</strong><br><small style="color:#888">URL: '+url.substring(0,60)+'...</small>');
+      }
+    }).catch(function(){});
+    return resp;
+  });
+};
+
+// ── XHR interceptor ──
+var _origXHR=window.XMLHttpRequest;
+window.XMLHttpRequest=function(){
+  var xhr=new _origXHR();
+  var _origOpen=xhr.open.bind(xhr);
+  var _url='';
+  xhr.open=function(m,u){_url=u;return _origOpen.apply(xhr,arguments);};
+  xhr.addEventListener('load',function(){
+    if(intercepted)return;
+    try{
+      var data=JSON.parse(xhr.responseText);
+      var r=deepFind(data,0);
+      if(r&&r.length>0){
+        intercepted=true;
+        songs=r;
+        renderList(r);
+        st('✅ <strong>'+r.length+' músicas capturadas!</strong>');
+      }
+    }catch(e){}
+  });
+  return xhr;
+};
+window._eaClean=function(){window.fetch=_origFetch;window.XMLHttpRequest=_origXHR;};
+
+// ── Run extraction ──
+st('🔍 <strong>Escaneando componentes da página...</strong>');
+setTimeout(function(){
+  var r=tryComponents();
+  if(r&&r.length>0){songs=r;renderList(r);st('✅ <strong>'+r.length+' músicas encontradas nos componentes!</strong>');return;}
+  r=tryDOM();
+  if(r&&r.length>0){songs=r;renderList(r);st('✅ <strong>'+r.length+' músicas encontradas no DOM!</strong>');return;}
+  st('⚡ <strong>Interceptando API...</strong><br><small style="color:#888">Agora clique na escala <strong>Culto da Noite</strong> no menu — os dados serão capturados automaticamente.</small>');
+},500);
+
+document.getElementById('__ea_send').onclick=function(){
+  var manual=document.getElementById('__ea_ta').value.trim();
+  var toSend=manual?parseManual(manual):songs;
+  if(!toSend.length){st('❌ Nenhuma música para enviar!');return;}
+  var data=btoa(encodeURIComponent(JSON.stringify(toSend)));
+  window.open(APP+'#data='+data,'_blank');
+  document.getElementById('__ea__').remove();
+  window._eaClean&&window._eaClean();
+};
+
+function parseManual(txt){
+  return txt.split('\\n').map(function(l){l=l.trim();
+    var m=l.match(/^(?:\\d+[.)\\s]+)?(.+?)(?:\\s*[-–]\\s*(.+?))?\\s*[\\[(]([A-G][#b]?m?)[\\])]?\\s*$/i);
+    if(m)return{name:m[1].trim(),artist:m[2]?m[2].trim():'',key:nk(m[3]),originalKey:nk(m[3]),changed:false};
+    var m2=l.match(/^(?:\\d+[.)\\s]+)?(.+?)(?:\\s*[-–]\\s*(.+?))?$/);
+    if(m2&&m2[1].trim().length>2)return{name:m2[1].trim(),artist:m2[2]?m2[2].trim():'',key:'?',originalKey:'?',changed:false};
+    return null;
+  }).filter(Boolean);
+}
+})();`;
+
+const minified = 'javascript:' + src.replace(/\n\s*/g, ' ');
+document.getElementById('bookmarkletLink').href = minified;
+document.getElementById('bookmarkletCode').textContent = minified;
+
+function copyCode() {
+  const code = document.getElementById('bookmarkletCode').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = document.getElementById('btnCopy');
+    btn.textContent = '✅ Copiado!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copiar código'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+</script>
+</body>
+</html>

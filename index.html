@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f0f1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Ensaio 🎵</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #0f0f1a; color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: #1a1a2e; padding: 12px 14px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #2a2a4a; flex-shrink: 0;
+    }
+    .header-left h1 { font-size: 18px; font-weight: 800; color: #a78bfa; }
+    .header-left .date { font-size: 10px; color: #555; margin-top: 1px; }
+    .header-actions { display: flex; gap: 7px; }
+    .btn-icon {
+      width: 40px; height: 40px; border-radius: 50%; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+    }
+    .btn-voice { background: #7c3aed; }
+    .btn-voice.listening { background: #ef4444; animation: pulse 1.2s infinite; }
+    .btn-share-all { background: #25d366; }
+    .btn-import-top { background: #2a2a4a; font-size: 15px; }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,.5); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(239,68,68,0); }
+    }
+
+    /* ── Service Tabs ── */
+    .service-tabs {
+      background: #1a1a2e; display: flex; gap: 8px;
+      padding: 8px 12px; border-bottom: 1px solid #2a2a4a; flex-shrink: 0;
+    }
+    .service-tab {
+      flex: 1; padding: 10px 8px; border-radius: 10px; border: none; cursor: pointer;
+      font-size: 12px; font-weight: 600; text-align: center;
+      background: #2a2a4a; color: #888; transition: all 0.2s;
+    }
+    .service-tab .tab-time { font-size: 15px; font-weight: 800; display: block; margin-bottom: 2px; }
+    .service-tab .tab-label { font-size: 10px; }
+    .service-tab .tab-count { font-size: 10px; color: #555; }
+    .service-tab.active { background: #7c3aed; color: #fff; }
+    .service-tab.active .tab-count { color: #c4b5fd; }
+
+    /* ── Import Panel ── */
+    .import-panel {
+      background: #1a1a2e; border-bottom: 2px solid #7c3aed;
+      padding: 12px 14px; flex-shrink: 0; display: none;
+    }
+    .import-panel.open { display: block; }
+    .import-panel h3 { font-size: 12px; color: #a78bfa; margin-bottom: 7px; }
+    .import-textarea {
+      width: 100%; background: #0f0f1a; border: 1px solid #2a2a4a;
+      border-radius: 8px; color: #fff; padding: 9px; font-size: 12px;
+      font-family: monospace; height: 80px; resize: none; outline: none;
+    }
+    .import-actions { display: flex; gap: 8px; margin-top: 7px; }
+
+    /* ── Song List ── */
+    .songs-container { flex: 1; overflow-y: auto; padding: 9px 11px; }
+    .empty-state { text-align: center; padding: 50px 20px; color: #444; }
+    .empty-state .icon { font-size: 46px; margin-bottom: 14px; }
+    .empty-state p { font-size: 15px; color: #555; }
+    .empty-state .hint { font-size: 12px; margin-top: 7px; color: #3a3a4a; line-height: 1.6; }
+
+    .song-card {
+      background: #1a1a2e; border-radius: 11px; padding: 11px 12px;
+      margin-bottom: 7px; display: flex; align-items: center; gap: 10px;
+      border: 1px solid #2a2a4a; transition: border-color 0.3s, background 0.3s;
+    }
+    .song-card.changed { border-color: #7c3aed; background: #1c1830; }
+    .song-card.missing { border-color: #713f12; background: #1a1200; }
+
+    .song-number {
+      width: 28px; height: 28px; background: #2a2a4a; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: #666; flex-shrink: 0;
+    }
+    .song-info { flex: 1; min-width: 0; }
+    .song-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .song-artist { font-size: 11px; color: #555; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .song-actions { display: flex; gap: 5px; flex-shrink: 0; align-items: center; }
+    .btn-send-song {
+      width: 32px; height: 40px; background: #1b3024; border: 1px solid #25d366;
+      border-radius: 7px; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; font-size: 13px;
+    }
+    .btn-send-song:active { background: #25d366; }
+    .btn-delete-song {
+      width: 28px; height: 40px; background: #2a1a1a; border: 1px solid #4a1a1a;
+      border-radius: 7px; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; font-size: 12px;
+    }
+    .btn-delete-song:active { background: #7f1d1d; }
+
+    .key-badge {
+      background: #7c3aed; color: #fff; font-size: 13px; font-weight: 800;
+      min-width: 42px; height: 40px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; border: none; flex-shrink: 0; padding: 0 5px;
+    }
+    .key-badge:active { transform: scale(0.92); }
+    .key-badge.key-changed { background: #16a34a; }
+    .key-badge.key-missing { background: #92400e; }
+    .key-badge.key-minor { background: #0e7490; }
+
+    /* ── Bottom Bar ── */
+    .bottom-bar {
+      background: #1a1a2e; padding: 9px 11px;
+      border-top: 1px solid #2a2a4a; display: flex; gap: 7px; flex-shrink: 0;
+    }
+    .btn-primary {
+      flex: 1; padding: 12px; background: #7c3aed; color: #fff;
+      border: none; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary:active { background: #6d28d9; }
+    .btn-secondary {
+      flex: 1; padding: 12px; background: #2a2a4a; color: #999;
+      border: none; border-radius: 9px; font-size: 13px; cursor: pointer;
+    }
+    .btn-secondary:active { background: #3a3a5a; }
+
+    /* ── Key Picker Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.8);
+      z-index: 100; display: flex; align-items: flex-end;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .key-picker {
+      background: #1a1a2e; border-radius: 20px 20px 0 0; padding: 18px;
+      width: 100%; transform: translateY(100%); transition: transform 0.3s ease;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-overlay.open .key-picker { transform: translateY(0); }
+    .kp-handle { width: 34px; height: 4px; background: #3a3a5a; border-radius: 2px; margin: 0 auto 14px; }
+    .kp-song-label { font-size: 11px; color: #555; text-align: center; margin-bottom: 3px; }
+    .kp-song-name { font-size: 15px; font-weight: 700; text-align: center; margin-bottom: 14px; }
+    .kp-section { font-size: 10px; color: #555; letter-spacing: 1px; text-transform: uppercase; margin: 10px 0 7px; }
+    .keys-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 6px; }
+    .key-btn {
+      padding: 12px 4px; background: #2a2a4a; border: 2px solid transparent;
+      border-radius: 9px; color: #fff; font-size: 15px; font-weight: 800;
+      cursor: pointer; text-align: center; transition: all 0.15s;
+    }
+    .key-btn:active { transform: scale(0.92); }
+    .key-btn .pt { font-size: 9px; color: #666; font-weight: 400; display: block; margin-top: 2px; }
+    .key-btn.is-current { border-color: #7c3aed; background: #27193f; }
+    .key-btn.minor-btn { color: #67e8f9; }
+    .key-btn.minor-btn .pt { color: #555; }
+
+    /* ── Voice Overlay ── */
+    .voice-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.97);
+      z-index: 200; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .voice-overlay.active { opacity: 1; pointer-events: all; }
+    .voice-circle {
+      width: 84px; height: 84px; background: #ef4444; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 36px;
+      animation: voicePulse 1.5s infinite;
+    }
+    @keyframes voicePulse {
+      0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,.4); }
+      50% { transform: scale(1.08); box-shadow: 0 0 0 20px rgba(239,68,68,0); }
+    }
+    .voice-transcript { font-size: 17px; font-weight: 600; color: #a78bfa; text-align: center; min-height: 26px; max-width: 290px; }
+    .voice-examples { background: #1a1a2e; border-radius: 12px; padding: 13px 16px; max-width: 310px; width: 90%; }
+    .voice-examples .ex-title { font-size: 10px; color: #444; margin-bottom: 7px; letter-spacing: 1px; text-transform: uppercase; }
+    .voice-examples .ex { font-size: 12px; color: #999; padding: 2px 0; }
+    .voice-cancel { background: #2a2a4a; border: none; color: #ccc; padding: 12px 32px; border-radius: 9px; font-size: 14px; cursor: pointer; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 85px; left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #7c3aed; color: #fff; padding: 9px 20px;
+      border-radius: 18px; font-size: 13px; font-weight: 600;
+      opacity: 0; transition: all 0.3s; z-index: 999; white-space: nowrap; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { background: #16a34a; }
+    .toast.error { background: #dc2626; }
+
+    .songs-container::-webkit-scrollbar { width: 3px; }
+    .songs-container::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>🎵 Ensaio</h1>
+    <div class="date" id="headerDate"></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon btn-import-top" id="btnImportTop" title="Importar">📋</button>
+    <button class="btn-icon btn-voice" id="btnVoice" title="Voz">🎤</button>
+    <button class="btn-icon btn-share-all" id="btnShareAll" title="Enviar escala">📤</button>
+  </div>
+</div>
+
+<!-- Service Tabs -->
+<div class="service-tabs" id="serviceTabs"></div>
+
+<!-- Import Panel -->
+<div class="import-panel" id="importPanel">
+  <h3>📋 Importar músicas</h3>
+  <textarea class="import-textarea" id="importText"
+    placeholder="Cole JSON do bookmarklet, ou linha por linha:&#10;1. Lugares Altos - Renascer Praise [C]&#10;2. Suas Digitais - Fernanda Brum [E]"></textarea>
+  <div class="import-actions">
+    <button class="btn-secondary" onclick="cancelImport()">Cancelar</button>
+    <button class="btn-primary" onclick="processImport()">✅ Importar</button>
+  </div>
+</div>
+
+<div class="songs-container" id="songsList"></div>
+
+<div class="bottom-bar">
+  <button class="btn-secondary" onclick="clearCurrent()">🗑 Limpar</button>
+  <button class="btn-primary" onclick="addSongManual()">+ Música</button>
+</div>
+
+<!-- Key Picker Modal -->
+<div class="modal-overlay" id="keyPickerOverlay" onclick="handleOverlayClick(event)">
+  <div class="key-picker">
+    <div class="kp-handle"></div>
+    <div class="kp-song-label">Alterar tom de</div>
+    <div class="kp-song-name" id="kpSongName"></div>
+    <div class="kp-section">Maior</div>
+    <div class="keys-grid" id="keysGridMajor"></div>
+    <div class="kp-section">Menor (m)</div>
+    <div class="keys-grid" id="keysGridMinor"></div>
+    <button class="btn-secondary" style="width:100%;padding:13px;margin-top:6px" onclick="closeKeyPicker()">Cancelar</button>
+  </div>
+</div>
+
+<!-- Voice Overlay -->
+<div class="voice-overlay" id="voiceOverlay">
+  <div class="voice-circle">🎤</div>
+  <div class="voice-transcript" id="voiceTranscript">Ouvindo...</div>
+  <div class="voice-examples">
+    <div class="ex-title">Exemplos de comandos</div>
+    <div class="ex">"música 3 para Sol"</div>
+    <div class="ex">"número 2 tom G"</div>
+    <div class="ex">"Suas Digitais para Mi"</div>
+    <div class="ex">"cancelar"</div>
+  </div>
+  <button class="voice-cancel" onclick="stopVoice()">Encerrar</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Data: Domingo 17/05 ──────────────────────────────────────────────────────
+const SUNDAY_DATA = {
+  manha: {
+    name: 'Culto da Manhã', time: '09:00', date: 'Dom 17/05',
+    songs: []
+  },
+  noite: {
+    name: 'Culto da Noite', time: '19:00', date: 'Dom 17/05',
+    songs: [
+      { name: 'Lugares Altos',                  artist: 'Renascer Praise',   key: 'C',  originalKey: 'C',  changed: false },
+      { name: 'O Meu Deus é Soberano (Ao Vivo)',artist: 'Fernandinho',       key: 'D',  originalKey: 'D',  changed: false },
+      { name: 'Suas Digitais',                   artist: 'Fernanda Brum',    key: 'E',  originalKey: 'E',  changed: false },
+      { name: 'Meia Noite (Ao Vivo)',            artist: 'fhop music',       key: 'Bm', originalKey: 'Bm', changed: false },
+      { name: 'Fogo em Teus Olhos (Ao Vivo)',   artist: 'Anna Clara Rocha', key: 'Em', originalKey: 'Em', changed: false },
+      { name: 'Me Atraiu (Ao Vivo)',             artist: 'Gabriela Rocha',   key: '?',  originalKey: '?',  changed: false },
+      { name: '⚠️ Música 7 — completar',         artist: '',                 key: '?',  originalKey: '?',  changed: false },
+      { name: '⚠️ Música 8 — completar',         artist: '',                 key: '?',  originalKey: '?',  changed: false },
+    ]
+  }
+};
+
+// ─── Keys ──────────────────────────────────────────────────────────────────────
+const MAJOR = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const MINOR = ['Cm','C#m','Dm','D#m','Em','Fm','F#m','Gm','G#m','Am','A#m','Bm'];
+const PT_MAJOR = { C:'Dó',  'C#':'Dó#', D:'Ré',  'D#':'Ré#', E:'Mi', F:'Fá',  'F#':'Fá#', G:'Sol', 'G#':'Sol#', A:'Lá',  'A#':'Lá#', B:'Si' };
+const PT_MINOR = { Cm:'Dóm','C#m':'Dó#m',Dm:'Rém','D#m':'Ré#m',Em:'Mim',Fm:'Fám','F#m':'Fá#m',Gm:'Solm','G#m':'Sol#m',Am:'Lám','A#m':'Lá#m',Bm:'Sim' };
+const ALL_KEYS = [...MAJOR, ...MINOR];
+
+const VOICE_MAP = {
+  'do':'C','dó':'C','re':'D','ré':'D','mi':'E','fa':'F','fá':'F',
+  'sol':'G','la':'A','lá':'A','si':'B',
+  'a':'A','b':'B','c':'C','d':'D','e':'E','f':'F','g':'G',
+  'do menor':'Cm','dó menor':'Cm','re menor':'Dm','ré menor':'Dm',
+  'mi menor':'Em','fa menor':'Fm','sol menor':'Gm','la menor':'Am','lá menor':'Am',
+  'si menor':'Bm','b menor':'Bm',
+  'do sustenido':'C#','sol sustenido':'G#','fa sustenido':'F#',
+  'la sustenido':'A#','lá sustenido':'A#','si bemol':'A#',
+  're sustenido':'D#','mi bemol':'D#','la bemol':'G#','lá bemol':'G#',
+  're bemol':'C#','sol bemol':'F#',
+};
+
+// ─── State ────────────────────────────────────────────────────────────────────
+let services = [];
+let activeIdx = 0;
+let editingIndex = null;
+let recognition = null;
+let voiceActive = false;
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+function init() {
+  document.getElementById('headerDate').textContent =
+    new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
+
+  // Check URL hash (bookmarklet import)
+  const hash = location.hash;
+  if (hash.startsWith('#data=')) {
+    try {
+      const raw = decodeURIComponent(hash.slice(6));
+      const obj = JSON.parse(atob(raw));
+      if (obj && obj.service && obj.songs) {
+        loadServices();
+        const svc = services.find(s => s.id === obj.service);
+        if (svc) { svc.songs = obj.songs.map(normSong); saveServices(); }
+      } else if (Array.isArray(obj)) {
+        loadServices();
+        services[activeIdx].songs = obj.map(normSong);
+        saveServices();
+      }
+      history.replaceState(null, '', location.pathname);
+      showToast('✅ Importado!', 'success');
+    } catch(e) {}
+  } else {
+    loadServices();
+  }
+
+  renderTabs();
+  renderSongs();
+  document.getElementById('btnVoice').addEventListener('click', startVoice);
+  document.getElementById('btnShareAll').addEventListener('click', shareAll);
+  document.getElementById('btnImportTop').addEventListener('click', toggleImport);
+}
+
+// ─── Storage ──────────────────────────────────────────────────────────────────
+function defaultServices() {
+  return [
+    { id:'manha', name:'Culto da Manhã', time:'09:00', date:'Dom 17/05', songs:[] },
+    { id:'noite', name:'Culto da Noite', time:'19:00', date:'Dom 17/05',
+      songs: SUNDAY_DATA.noite.songs.map(normSong) }
+  ];
+}
+
+function loadServices() {
+  try {
+    const raw = localStorage.getItem('ensaio_services_v2');
+    if (raw) { services = JSON.parse(raw); return; }
+  } catch(e) {}
+  services = defaultServices();
+}
+
+function saveServices() { localStorage.setItem('ensaio_services_v2', JSON.stringify(services)); }
+
+function normSong(s) {
+  return {
+    name: s.name || s.title || s.titulo || 'Sem nome',
+    artist: s.artist || s.artista || '',
+    key: normalizeKey(s.key || s.tom || '?'),
+    originalKey: normalizeKey(s.originalKey || s.key || s.tom || '?'),
+    changed: !!s.changed
+  };
+}
+
+function normalizeKey(k) {
+  if (!k) return '?';
+  k = String(k).trim();
+  const map = { Bb:'A#', Eb:'D#', Ab:'G#', Db:'C#', Gb:'F#',
+                Bbm:'A#m', Ebm:'D#m', Abm:'G#m', Dbm:'C#m', Gbm:'F#m',
+                'B#':'C', 'E#':'F', Cb:'B', Fb:'E' };
+  // Handle "Bm" = B minor, "Em" = E minor  (keep as is)
+  if (ALL_KEYS.includes(k)) return k;
+  return map[k] || k;
+}
+
+// ─── Tabs ─────────────────────────────────────────────────────────────────────
+function renderTabs() {
+  document.getElementById('serviceTabs').innerHTML = services.map((s, i) => `
+    <button class="service-tab ${i === activeIdx ? 'active' : ''}" onclick="switchService(${i})">
+      <span class="tab-time">${s.time}</span>
+      <span class="tab-label">${s.id === 'manha' ? '☀️' : '🌙'} ${s.name.replace('Culto da ', '')}</span>
+      <span class="tab-count">${s.songs.length} música${s.songs.length !== 1 ? 's' : ''}</span>
+    </button>
+  `).join('');
+}
+
+function switchService(idx) {
+  activeIdx = idx;
+  renderTabs();
+  renderSongs();
+}
+
+function currentService() { return services[activeIdx]; }
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+function renderSongs() {
+  const songs = currentService().songs;
+  const el = document.getElementById('songsList');
+  if (songs.length === 0) {
+    el.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🎸</div>
+        <p>Sem músicas neste culto</p>
+        <div class="hint">Clique em 📋 para importar do Louve App<br>ou em <strong>+ Música</strong></div>
+      </div>`;
+    return;
+  }
+  el.innerHTML = songs.map((s, i) => {
+    const isMissing = s.key === '?';
+    const isMinor = s.key.endsWith('m') && s.key !== '?';
+    const isChanged = s.changed;
+    let cardCls = 'song-card';
+    if (isChanged) cardCls += ' changed';
+    else if (isMissing) cardCls += ' missing';
+    let keyCls = 'key-badge';
+    if (isChanged) keyCls += ' key-changed';
+    else if (isMissing) keyCls += ' key-missing';
+    else if (isMinor) keyCls += ' key-minor';
+    return `
+      <div class="${cardCls}" id="card-${i}">
+        <div class="song-number">${i + 1}</div>
+        <div class="song-info">
+          <div class="song-name">${esc(s.name)}</div>
+          ${s.artist ? `<div class="song-artist">${esc(s.artist)}</div>` : ''}
+        </div>
+        <div class="song-actions">
+          <button class="btn-send-song" onclick="shareSingle(${i})">📤</button>
+          <button class="btn-delete-song" onclick="deleteSong(${i})">✕</button>
+          <button class="${keyCls}" onclick="openKeyPicker(${i})">${esc(s.key)}</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ─── CRUD ─────────────────────────────────────────────────────────────────────
+function addSongManual() {
+  const name = prompt('Nome da música:');
+  if (!name?.trim()) return;
+  const artist = prompt('Artista (pode deixar vazio):') || '';
+  const key = prompt('Tom (ex: G, A#, Bm, Em):') || '?';
+  currentService().songs.push({ name: name.trim(), artist: artist.trim(), key: normalizeKey(key), originalKey: normalizeKey(key), changed: false });
+  saveServices();
+  renderTabs();
+  renderSongs();
+}
+
+function deleteSong(i) {
+  if (!confirm('Remover esta música?')) return;
+  currentService().songs.splice(i, 1);
+  saveServices();
+  renderTabs();
+  renderSongs();
+}
+
+function clearCurrent() {
+  const svc = currentService();
+  if (!svc.songs.length) return;
+  if (!confirm(`Limpar todas as músicas de ${svc.name}?`)) return;
+  svc.songs = [];
+  saveServices();
+  renderTabs();
+  renderSongs();
+}
+
+// ─── Import ───────────────────────────────────────────────────────────────────
+function toggleImport() {
+  const p = document.getElementById('importPanel');
+  p.classList.toggle('open');
+  if (p.classList.contains('open')) document.getElementById('importText').focus();
+}
+function cancelImport() {
+  document.getElementById('importPanel').classList.remove('open');
+  document.getElementById('importText').value = '';
+}
+function processImport() {
+  const text = document.getElementById('importText').value.trim();
+  if (!text) return;
+  let imported = [];
+  try {
+    const parsed = JSON.parse(text);
+    if (Array.isArray(parsed)) imported = parsed.map(normSong);
+    else if (parsed.songs) imported = parsed.songs.map(normSong);
+  } catch(e) { imported = parseTextLines(text); }
+  if (!imported.length) { showToast('❌ Formato não reconhecido', 'error'); return; }
+  currentService().songs = imported;
+  saveServices();
+  cancelImport();
+  renderTabs();
+  renderSongs();
+  showToast('✅ ' + imported.length + ' músicas importadas!', 'success');
+}
+function parseTextLines(text) {
+  return text.split('\n').map(l => {
+    l = l.trim();
+    const m = l.match(/^(?:\d+[.)]\s+)?(.+?)(?:\s*[-–]\s*(.+?))?\s*[\[(]([A-G][#b]?m?)[\])]?\s*$/i);
+    if (m) return { name:m[1].trim(), artist:m[2]?.trim()||'', key:normalizeKey(m[3]), originalKey:normalizeKey(m[3]), changed:false };
+    const m2 = l.match(/^(?:\d+[.)]\s+)?(.+?)(?:\s*[-–]\s*(.+?))?$/);
+    if (m2 && m2[1].trim().length > 2) return { name:m2[1].trim(), artist:m2[2]?.trim()||'', key:'?', originalKey:'?', changed:false };
+    return null;
+  }).filter(Boolean);
+}
+
+// ─── Key Picker ───────────────────────────────────────────────────────────────
+function openKeyPicker(i) {
+  editingIndex = i;
+  const song = currentService().songs[i];
+  document.getElementById('kpSongName').textContent = song.name;
+  document.getElementById('keysGridMajor').innerHTML = MAJOR.map(k => `
+    <button class="key-btn ${song.key === k ? 'is-current' : ''}" onclick="selectKey('${k}')">
+      ${k}<span class="pt">${PT_MAJOR[k]}</span>
+    </button>`).join('');
+  document.getElementById('keysGridMinor').innerHTML = MINOR.map(k => `
+    <button class="key-btn minor-btn ${song.key === k ? 'is-current' : ''}" onclick="selectKey('${k}')">
+      ${k}<span class="pt">${PT_MINOR[k]}</span>
+    </button>`).join('');
+  document.getElementById('keyPickerOverlay').classList.add('open');
+}
+function closeKeyPicker() {
+  document.getElementById('keyPickerOverlay').classList.remove('open');
+  editingIndex = null;
+}
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('keyPickerOverlay')) closeKeyPicker();
+}
+function selectKey(key) {
+  if (editingIndex === null) return;
+  const songs = currentService().songs;
+  const song = songs[editingIndex];
+  const oldKey = song.key;
+  const idx = editingIndex;
+  if (key === oldKey) { closeKeyPicker(); return; }
+  song.key = key;
+  song.changed = true;
+  saveServices();
+  renderSongs();
+  closeKeyPicker();
+  showToast(`${song.name}: ${oldKey} → ${key}`, 'success');
+  setTimeout(() => {
+    if (confirm(`"${song.name}" alterado: ${oldKey} → ${key}\n\nEnviar no WhatsApp?`)) shareKeyChange(idx, oldKey, key, song);
+  }, 400);
+}
+
+// ─── WhatsApp ─────────────────────────────────────────────────────────────────
+function shareKeyChange(idx, oldKey, newKey, song) {
+  const svc = currentService();
+  const msg =
+    `🎵 *TOM ALTERADO — ${svc.name}*\n\n` +
+    `*${idx+1}. ${song.name}*${song.artist ? ' — ' + song.artist : ''}\n` +
+    `${oldKey} ➜ *${newKey}*\n\n` +
+    `📋 *Escala completa:*\n` +
+    svc.songs.map((s,i) => `${i+1}. ${s.name}${s.artist?' — '+s.artist:''} | *${s.key}*`).join('\n');
+  openWA(msg);
+}
+function shareSingle(idx) {
+  const svc = currentService();
+  const s = svc.songs[idx];
+  const msg = `🎵 *${svc.name}*\n${idx+1}. *${s.name}*${s.artist?'\n👤 '+s.artist:''}\n🎼 Tom: *${s.key}*${s.changed?'\n_(alterado de '+s.originalKey+')_':''}`;
+  openWA(msg);
+}
+function shareAll() {
+  const svc = currentService();
+  if (!svc.songs.length) { showToast('Escala vazia', 'error'); return; }
+  const changed = svc.songs.filter(s => s.changed);
+  const header = changed.length ? `🎵 *${svc.name} — ${changed.length} TOM(S) ALTERADO(S)*\n\n` : `🎵 *${svc.name}*\n📅 ${svc.date} às ${svc.time}\n\n`;
+  const list = svc.songs.map((s,i) => `${i+1}. ${s.name}${s.artist?' — '+s.artist:''} | *${s.key}*${s.changed?' ✏️':''}`).join('\n');
+  openWA(header + list + '\n\n_via Ensaio App_');
+}
+function openWA(msg) { window.open('https://wa.me/?text=' + encodeURIComponent(msg)); }
+
+// ─── Voice ────────────────────────────────────────────────────────────────────
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('Voz não suportada neste navegador', 'error'); return; }
+  recognition = new SR();
+  recognition.lang = 'pt-BR';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onresult = (event) => {
+    let interim = '', final = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const t = event.results[i][0].transcript;
+      if (event.results[i].isFinal) final += t; else interim += t;
+    }
+    document.getElementById('voiceTranscript').textContent = (final||interim||'').trim() || 'Ouvindo...';
+    if (final) {
+      const lower = final.toLowerCase().trim();
+      if (/encerrar|cancelar|parar|fechar/.test(lower)) { stopVoice(); return; }
+      const cmd = parseVoiceCommand(lower);
+      if (cmd) applyVoiceCommand(cmd);
+    }
+  };
+  recognition.onerror = (e) => { if (e.error !== 'no-speech') { showToast('Erro: '+e.error, 'error'); stopVoice(); } };
+  recognition.onend = () => { if (voiceActive) recognition.start(); };
+  recognition.start();
+  voiceActive = true;
+  document.getElementById('voiceOverlay').classList.add('active');
+  document.getElementById('btnVoice').classList.add('listening');
+}
+function stopVoice() {
+  voiceActive = false;
+  if (recognition) { recognition.stop(); recognition = null; }
+  document.getElementById('voiceOverlay').classList.remove('active');
+  document.getElementById('btnVoice').classList.remove('listening');
+  document.getElementById('voiceTranscript').textContent = 'Ouvindo...';
+}
+function parseVoiceCommand(text) {
+  text = text.replace(/[.,!?]/g,' ').replace(/\s+/g,' ').trim();
+  let foundKey = null;
+  const vkeys = Object.keys(VOICE_MAP).sort((a,b) => b.length-a.length);
+  for (const k of vkeys) {
+    if (new RegExp('\\b'+k+'\\b','i').test(text)) {
+      foundKey = VOICE_MAP[k];
+      text = text.replace(new RegExp('\\b'+k+'\\b','i'),' ').replace(/\s+/g,' ').trim();
+      break;
+    }
+  }
+  if (!foundKey) {
+    const m = text.match(/\b([A-G][#b]?m?)\b/);
+    if (m) { foundKey = normalizeKey(m[1]); text = text.replace(m[0],'').trim(); }
+  }
+  if (!foundKey) return null;
+  const songs = currentService().songs;
+  const numM = text.match(/\b(\d+)\b/);
+  if (numM) { const idx = parseInt(numM[1])-1; if (idx>=0 && idx<songs.length) return {index:idx, key:foundKey}; }
+  const clean = text.replace(/\b(música|musica|número|numero|tom|para|alterar|mudar)\b/gi,'').trim();
+  if (clean.length > 2) {
+    let bestIdx=-1, bestScore=0;
+    songs.forEach((s,i) => { const score=fuzzy(clean,s.name.toLowerCase()); if(score>bestScore&&score>.3){bestScore=score;bestIdx=i;} });
+    if (bestIdx>=0) return {index:bestIdx, key:foundKey};
+  }
+  return null;
+}
+function fuzzy(a,b) {
+  if (b.includes(a)||a.includes(b)) return .9;
+  const aw=a.split(' ').filter(w=>w.length>2), bw=b.split(' ');
+  let hits=0;
+  for(const w of aw) if(bw.some(t=>t.includes(w)||w.includes(t))) hits++;
+  return aw.length ? hits/aw.length : 0;
+}
+function applyVoiceCommand(cmd) {
+  const songs = currentService().songs;
+  const song = songs[cmd.index];
+  const oldKey = song.key;
+  song.key = cmd.key; song.changed = true;
+  saveServices(); renderSongs();
+  showToast(`✅ ${song.name}: ${oldKey} → ${cmd.key}`, 'success');
+  stopVoice();
+  setTimeout(() => {
+    if (confirm(`"${song.name}" alterado: ${oldKey} → ${cmd.key}\n\nEnviar no WhatsApp?`)) shareKeyChange(cmd.index, oldKey, cmd.key, song);
+  }, 500);
+}
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast '+type; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+init();
+</script>
+</body>
+</html>
