@@ -197,6 +197,15 @@
 
     .songs-container::-webkit-scrollbar { width: 3px; }
     .songs-container::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 2px; }
+
+    .drag-handle {
+      color: #333; font-size: 20px; cursor: grab; padding: 0 2px;
+      flex-shrink: 0; user-select: none; line-height: 1;
+    }
+    .drag-handle:active { cursor: grabbing; color: #7c3aed; }
+    .song-card.sortable-ghost { opacity: 0.35; background: #27193f; border-color: #7c3aed; }
+    .song-card.sortable-chosen { border-color: #7c3aed; }
+    .song-card.sortable-drag { box-shadow: 0 8px 24px rgba(124,58,237,0.4); }
   </style>
 </head>
 <body>
@@ -264,6 +273,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
 <script>
 // ─── Data: Domingo 17/05 ──────────────────────────────────────────────────────
 const SUNDAY_DATA = {
@@ -419,6 +429,7 @@ function renderSongs() {
       </div>`;
     return;
   }
+  el.innerHTML = '';
   el.innerHTML = songs.map((s, i) => {
     const isMissing = s.key === '?';
     const isMinor = s.key.endsWith('m') && s.key !== '?';
@@ -432,6 +443,7 @@ function renderSongs() {
     else if (isMinor) keyCls += ' key-minor';
     return `
       <div class="${cardCls}" id="card-${i}">
+        <div class="drag-handle">⠿</div>
         <div class="song-number">${i + 1}</div>
         <div class="song-info">
           <div class="song-name">${esc(s.name)}</div>
@@ -444,9 +456,31 @@ function renderSongs() {
         </div>
       </div>`;
   }).join('');
+  initSortable();
 }
 
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function initSortable() {
+  const el = document.getElementById('songsList');
+  if (!el || typeof Sortable === 'undefined') return;
+  if (el._sortable) el._sortable.destroy();
+  el._sortable = new Sortable(el, {
+    handle: '.drag-handle',
+    animation: 150,
+    ghostClass: 'sortable-ghost',
+    chosenClass: 'sortable-chosen',
+    dragClass: 'sortable-drag',
+    onEnd(evt) {
+      if (evt.oldIndex === evt.newIndex) return;
+      const songs = currentService().songs;
+      const [moved] = songs.splice(evt.oldIndex, 1);
+      songs.splice(evt.newIndex, 0, moved);
+      saveServices();
+      renderSongs();
+    }
+  });
+}
 
 // ─── CRUD ─────────────────────────────────────────────────────────────────────
 function addSongManual() {
