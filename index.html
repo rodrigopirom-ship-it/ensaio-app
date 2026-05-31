@@ -278,20 +278,20 @@
 // ─── Data: Domingo 17/05 ──────────────────────────────────────────────────────
 const SUNDAY_DATA = {
   manha: {
-    name: 'Culto da Manhã', time: '09:00', date: 'Dom 17/05',
+    name: 'Culto da Manhã', time: '09:00', date: 'Dom 01/06',
     songs: []
   },
   noite: {
-    name: 'Culto da Noite', time: '19:00', date: 'Dom 17/05',
+    name: 'Culto da Noite', time: '19:00', date: 'Dom 01/06',
     songs: [
-      { name: 'Lugares Altos',                  artist: 'Renascer Praise',   key: 'C',  originalKey: 'C',  changed: false },
-      { name: 'O Meu Deus é Soberano (Ao Vivo)',artist: 'Fernandinho',       key: 'D',  originalKey: 'D',  changed: false },
-      { name: 'Suas Digitais',                   artist: 'Fernanda Brum',    key: 'E',  originalKey: 'E',  changed: false },
-      { name: 'Meia Noite (Ao Vivo)',            artist: 'fhop music',       key: 'Bm', originalKey: 'Bm', changed: false },
-      { name: 'Fogo em Teus Olhos (Ao Vivo)',   artist: 'Anna Clara Rocha', key: 'Em', originalKey: 'Em', changed: false },
-      { name: 'Me Atraiu (Ao Vivo)',             artist: 'Gabriela Rocha',   key: '?',  originalKey: '?',  changed: false },
-      { name: '⚠️ Música 7 — completar',         artist: '',                 key: '?',  originalKey: '?',  changed: false },
-      { name: '⚠️ Música 8 — completar',         artist: '',                 key: '?',  originalKey: '?',  changed: false },
+      { name: 'Em Espírito, em Verdade',         artist: 'Arieta Magrini',   key: 'G',  originalKey: 'G',  changed: false },
+      { name: 'Digno de Tudo + Tu Exaltamos',    artist: 'Emaús Music',      key: 'C',  originalKey: 'C',  changed: false },
+      { name: 'Quem É Esse?',                    artist: 'Julliany Souza',   key: 'F#', originalKey: 'F#', changed: false },
+      { name: 'Alegria (Ao Vivo)',                artist: 'Isadora Pompeo',   key: 'A',  originalKey: 'A',  changed: false },
+      { name: 'Óleo de Alegria',                 artist: 'Marine Friesen',   key: 'E',  originalKey: 'E',  changed: false },
+      { name: '500 Graus',                        artist: 'Cassiane',         key: 'Dm', originalKey: 'Dm', changed: false },
+      { name: 'A Boa Parte (Ao Vivo)',            artist: 'fhop music',       key: 'E',  originalKey: 'E',  changed: false },
+      { name: 'Meu Melhor',                       artist: 'Trazendo a Arca',  key: 'C',  originalKey: 'C',  changed: false },
     ]
   }
 };
@@ -368,13 +368,13 @@ function defaultServices() {
 
 function loadServices() {
   try {
-    const raw = localStorage.getItem('ensaio_services_v2');
+    const raw = localStorage.getItem('ensaio_services_v3');
     if (raw) { services = JSON.parse(raw); return; }
   } catch(e) {}
   services = defaultServices();
 }
 
-function saveServices() { localStorage.setItem('ensaio_services_v2', JSON.stringify(services)); }
+function saveServices() { localStorage.setItem('ensaio_services_v3', JSON.stringify(services)); }
 
 function normSong(s) {
   return {
